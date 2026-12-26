@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>آزمون آنلاین شیمی دهم - فصل اول</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #162032;
+      --muted: #5a687c;
+      --primary: #1d4ed8;
+      --primary-dark: #1e40af;
+      --ok: #15803d;
+      --bad: #b91c1c;
+      --border: #dbe3ee;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Tahoma, "Vazirmatn", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 18px 14px 64px;
+    }
+    .header {
+      background: linear-gradient(135deg, #1d4ed8, #0f766e);
+      color: #fff;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+    }
+    .header h1 { margin: 0 0 6px; font-size: 1.25rem; }
+    .header p { margin: 0; opacity: 0.92; font-size: 0.92rem; }
+    .toolbar {
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+      margin-top: 14px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+    .timer {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--primary-dark);
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .timer.danger {
+      color: var(--bad);
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .btns { display: flex; flex-wrap: wrap; gap: 6px; }
+    button {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    button:hover { background: #f1f5f9; }
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    button.primary:hover { background: var(--primary-dark); }
+    button.active-filter {
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 14px;
+    }
+    .q-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .q-num {
+      font-weight: 700;
+      color: var(--primary-dark);
+      font-size: 0.95rem;
+    }
+    .flag-btn {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .flag-btn.flagged {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+    .q-text { font-weight: 600; margin-bottom: 8px; }
+    .opts { display: grid; gap: 8px; }
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .opt:hover { background: #f8fafc; }
+    .opt input { accent-color: var(--primary); transform: scale(1.1); }
+    .opt.correct { background: #dcfce7; border-color: #22c55e; }
+    .opt.wrong { background: #fee2e2; border-color: #ef4444; }
+    .submit-box { margin-top: 22px; text-align: center; }
+    .result-card {
+      display: none;
+      margin-top: 20px;
+      background: var(--card);
+      border: 2px solid var(--primary);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .stat {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat strong { display: block; font-size: 1.25rem; color: var(--primary-dark); }
+    textarea {
+      width: 100%;
+      min-height: 140px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="quizApp">
+      <div class="header">
+        <h1>آزمون آنلاین شیمی دهم - فصل اول</h1>
+        <p>۱۰ سؤال چهارگزینه‌ای (سؤالات ۱ تا ۱۰) • زمان پیشنهادی: ۱۵ دقیقه • محاسبهٔ درصد منفی‌دار کنکوری</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="timer" id="timer">۱۵:۰۰</div>
+        <div class="btns">
+          <button id="toggleTimerBtn" type="button">شروع / توقف</button>
+          <button id="resetTimerBtn" type="button">ریست</button>
+          <button class="active-filter" data-filter="all" type="button">همه</button>
+          <button data-filter="unanswered" type="button">بی‌پاسخ</button>
+          <button data-filter="flagged" type="button">نشان‌شده</button>
+          <button data-filter="wrong" type="button">غلط</button>
+        </div>
+      </div>
+
+      <form id="quizForm"></form>
+
+      <div class="submit-box">
+        <button class="primary" id="submitBtn" type="button" style="padding: 12px 26px; font-size: 1rem;">
+          ثبت نهایی و دریافت کارنامه
+        </button>
+      </div>
+
+      <div class="result-card" id="resultCard">
+        <h2 style="margin-top: 0;">کارنامهٔ تحلیلی آزمون شیمی دهم</h2>
+        <div class="stats" id="statsGrid"></div>
+        <label for="reportBox" style="display:block; margin-top:14px; font-weight:700;">گزارش آماده برای ارسال به مشاور:</label>
+        <textarea id="reportBox" readonly></textarea>
+        <div class="btns" style="margin-top: 10px;">
+          <button class="primary" id="copyReportBtn" type="button">کپی گزارش</button>
+          <button id="clearAnswersBtn" type="button">پاک کردن پاسخ‌ها</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const OFFICIAL_KEY = "1341443211";
+
+    const QUESTIONS = [
+      { id: 1, topic: "قلمرو علم تجربی و وویجر", q: "کدام‌یک از مطالب زیر، نادرست است؟", opts: ["پاسخ به سؤال چگونگی به وجود آمدن جهان هستی، در قلمرو علم تجربی می‌گنجد.", "شیمی‌دان‌ها با بررسی ساختار و رفتار ماده و برهم‌کنش نور با ماده، چگونگی به وجود آمدن ذرات جهان هستی را درمی‌یابند.", "با مقایسه عناصر سازنده برخی از سیاره‌های سامانه خورشیدی با خورشید، می‌توان به درک بهتری از چگونگی پیدایش عناصر رسید.", "آخرین تصویری که فضاپیمای وویجر ۱ پیش از خروج از سامانه خورشیدی از زمین گرفته است، در فاصله به تقریب ۷ میلیارد کیلومتری از آن بوده است."] },
+      { id: 2, topic: "فضاپیمای وویجر", q: "دو فضاپیمای وویجر ۱ و ۲ که در سال ۱۹۷۷ میلادی به فضا فرستاده شدند، مأموریت ارسال شناسنامه فیزیکی و شیمیایی کدام سیارات را بر عهده داشتند؟", opts: ["سیاراتی که نسبت به کره زمین اندازه کوچک‌تر داشتند.", "سیاراتی که در سامانه خورشیدی، به خورشید نزدیک‌تر بودند.", "سیاراتی که بخش عمده آن‌ها را عناصر به حالت گازی تشکیل داده است.", "سیاراتی که عمده عناصر سازنده بزرگ‌ترین آن‌ها، از واکنش‌های هسته‌ای درون ستاره‌ها تشکیل شدند."] },
+      { id: 3, topic: "پیدایش عناصر", q: "کدام‌یک از مطالب زیر، درست است؟", opts: ["پس از مهبانگ با گذشت زمان و افزایش دما، سحابی‌ها از تراکم گازهای هیدروژن و هلیم به وجود آمدند.", "درون نزدیک‌ترین ستاره به زمین، نور خیره‌کننده‌ای در اثر تبدیل هلیم به هیدروژن تولید می‌شود.", "درون خورشید، عناصر سنگین‌تر از عناصر سبک‌تر طی واکنش‌های شیمیایی تولید می‌شوند.", "به هنگام مرگ ستاره‌ها، عناصر سنگین تولیدشده در آن‌ها، در فضا پراکنده می‌شوند."] },
+      { id: 4, topic: "عناصر زمین و مشتری", q: "چند مورد از مطالب زیر، در مورد سیاره‌های زمین و مشتری درست است؟ (الف: در سیاره‌ای که در فضا به رنگ آبی دیده می‌شود، فقط عنصر فلزی یافت می‌شود. ب: در سیاره‌ای که اختلاف درصد فراوانی دو عنصر فراوان‌تر بیش از ۵۰٪ است، عنصر اکسیژن یافت نمی‌شود. ج: با بررسی عناصر این دو سیاره می‌توان دریافت که عنصرها به صورت همگون در جهان هستی توزیع شده‌اند. د: در سیاره‌ای که اندازه بزرگ‌تری دارد، دو عنصر فراوان‌تر پس از پدید آمدن ذرات زیراتمی پا به عرصه جهان گذاشتند.)", opts: ["۱", "۲", "۳", "۴"] },
+      { id: 5, topic: "رتبه فراوانی عناصر", q: "کدام عنصر در میان هشت عنصر فراوان هر دو سیاره زمین و مشتری وجود دارد اما رتبه فراوانی آن در این دو سیاره متفاوت است؟", opts: ["گوگرد", "کربن", "نیتروژن", "اکسیژن"] },
+      { id: 6, topic: "ایزوتوپ‌ها", q: "نسبت شمار نوترون به شمار پروتون در پایدارترین ایزوتوپ طبیعی عنصر منیزیم و سنگین‌ترین ایزوتوپ غیررادیواکتیو عنصر هیدروژن به ترتیب کدام است؟", opts: ["1 - 2", "2 - 2", "1 - 1.5", "1 - 1"] },
+      { id: 7, topic: "رادیوایزوتوپ‌ها", q: "کدام گزینه جمله زیر را به‌درستی تکمیل نمی‌کند؟ «در مورد ایزوتوپی از هیدروژن که شمار نوترون‌های آن ……… است، می‌توان گفت ………»", opts: ["کمتر از شمار پروتون‌ها - دارای درصد فراوانی تقریبی ۹۹/۹۸ در طبیعت است.", "۲ برابر شمار پروتون‌ها - سبک‌ترین رادیوایزوتوپ ساختگی این عنصر محسوب می‌شود.", "برابر با شمار پروتون‌ها - ناپایدار بوده و با گذشت حدود ۱۲ سال، هسته آن متلاشی می‌شود.", "بیش از ۱۱۵ برابر شمار پروتون‌ها - ممکن است هسته‌ای با پایداری بیش از یک ثانیه داشته باشد."] },
+      { id: 8, topic: "فراوانی عناصر", q: "درصد فراوانی عنصر ……… در سیاره زمین، بیشتر از عنصر ……… در سیاره مشتری است.", opts: ["آهن - هیدروژن", "اکسیژن - هلیم", "اکسیژن - هیدروژن", "آلومینیم - هلیم"] },
+      { id: 9, topic: "گلوکز نشان‌دار", q: "کدام موارد از مطالب زیر، درست هستند؟ (الف: گلوکز نشان‌دار پس از تزریق همراه با گلوکز معمولی در محل توده سرطانی تجمع می‌یابد. ب: برای تشخیص توده سرطانی از گلوکز نشان‌دار که همه اتم‌های آن پرتوزا است استفاده می‌شود. ج: گلوکز نشان‌دار همانند گلوکز طبیعی به همراه جریان خون در سرتاسر بدن از جمله مغز و اندام‌ها توزیع می‌شود. د: آشکارساز پرتو تجمع گلوکز نشان‌دار و گلوکز معمولی را که در محل بافت با رشد غیرمعمولی بیشتر است نشان می‌دهد.)", opts: ["الف و ج", "ب و د", "الف و د", "ب و ج"] },
+      { id: 10, topic: "اورانیوم و تکنسیم", q: "اختلاف عدد جرمی ایزوتوپی از اورانیوم که به‌عنوان سوخت در راکتور هسته‌ای کاربرد دارد با عدد جرمی نخستین عنصر ساخته‌شده توسط بشر، کدام است و درصد فراوانی این ایزوتوپ اورانیوم در مخلوط طبیعی به تقریب چند درصد است؟", opts: ["۱۳۶ - ۰/۷", "۱۳۸ - ۰/۰۷", "۱۳۸ - ۰/۷", "۱۳۶ - ۰/۰۷"] }
+    ].map((item, idx) => ({ ...item, ans: Number(OFFICIAL_KEY[idx]) }));
+
+    const state = {
+      answers: {},
+      flagged: {},
+      filter: "all",
+      submitted: false,
+      secondsLeft: 15 * 60,
+      running: true
+    };
+
+    const formEl = document.getElementById("quizForm");
+    const timerEl = document.getElementById("timer");
+    const resultCard = document.getElementById("resultCard");
+
+    function toPersianDigits(str) {
+      return String(str).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+    }
+
+    function renderQuestions() {
+      formEl.innerHTML = "";
+      QUESTIONS.forEach(item => {
+        const userAns = state.answers[item.id];
+        const isFlagged = !!state.flagged[item.id];
+        const isWrong = state.submitted && userAns && userAns !== item.ans;
+        const isUnanswered = !userAns;
+
+        if (state.filter === "unanswered" && !isUnanswered) return;
+        if (state.filter === "flagged" && !isFlagged) return;
+        if (state.filter === "wrong" && !isWrong) return;
+
+        const card = document.createElement("div");
+        card.className = "q-card";
+
+        const top = document.createElement("div");
+        top.className = "q-top";
+        top.innerHTML = `<span class="q-num">سؤال ${toPersianDigits(item.id)} • ${item.topic}</span>`;
+
+        const flagBtn = document.createElement("button");
+        flagBtn.type = "button";
+        flagBtn.className = "flag-btn" + (isFlagged ? " flagged" : "");
+        flagBtn.textContent = isFlagged ? "نشان‌شده ★" : "نشان‌گذاری";
+        flagBtn.onclick = () => {
+          state.flagged[item.id] = !state.flagged[item.id];
+          renderQuestions();
+        };
+        top.appendChild(flagBtn);
+
+        const qText = document.createElement("div");
+        qText.className = "q-text";
+        qText.textContent = item.q;
+
+        card.appendChild(top);
+        card.appendChild(qText);
+
+        const opts = document.createElement("div");
+        opts.className = "opts";
+
+        item.opts.forEach((optText, idx) => {
+          const optNum = idx + 1;
+          const label = document.createElement("label");
+          label.className = "opt";
+          if (state.submitted) {
+            if (optNum === item.ans) label.classList.add("correct");
+            else if (userAns === optNum && optNum !== item.ans) label.classList.add("wrong");
+          }
+
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = `q_${item.id}`;
+          radio.checked = userAns === optNum;
+          radio.onchange = () => {
+            state.answers[item.id] = optNum;
+            if (state.submitted) evaluateQuiz(false);
+          };
+
+          const span = document.createElement("span");
+          span.textContent = `${toPersianDigits(optNum)}) ${optText}`;
+
+          label.appendChild(radio);
+          label.appendChild(span);
+          opts.appendChild(label);
+        });
+
+        card.appendChild(opts);
+        formEl.appendChild(card);
+      });
+    }
+
+    function updateTimerDisplay() {
+      const m = Math.floor(state.secondsLeft / 60);
+      const s = state.secondsLeft % 60;
+      timerEl.textContent = `${toPersianDigits(String(m).padStart(2, "0"))}:${toPersianDigits(String(s).padStart(2, "0"))}`;
+      timerEl.classList.toggle("danger", state.secondsLeft <= 180);
+    }
+
+    setInterval(() => {
+      if (state.running && !state.submitted && state.secondsLeft > 0) {
+        state.secondsLeft -= 1;
+        updateTimerDisplay();
+        if (state.secondsLeft === 0) evaluateQuiz(true);
+      }
+    }, 1000);
+
+    document.getElementById("toggleTimerBtn").onclick = () => { state.running = !state.running; };
+    document.getElementById("resetTimerBtn").onclick = () => {
+      state.secondsLeft = 15 * 60;
+      state.running = true;
+      updateTimerDisplay();
+    };
+
+    document.querySelectorAll("[data-filter]").forEach(btn => {
+      btn.onclick = () => {
+        state.filter = btn.dataset.filter;
+        document.querySelectorAll("[data-filter]").forEach(b => b.classList.remove("active-filter"));
+        btn.classList.add("active-filter");
+        renderQuestions();
+      };
+    });
+
+    function evaluateQuiz(scrollToResult = true) {
+      state.submitted = true;
+      state.running = false;
+      let correct = 0, wrong = 0, blank = 0;
+
+      QUESTIONS.forEach(item => {
+        const ua = state.answers[item.id];
+        if (!ua) blank += 1;
+        else if (ua === item.ans) correct += 1;
+        else wrong += 1;
+      });
+
+      const netPercent = (((correct * 3) - wrong) / (QUESTIONS.length * 3)) * 100;
+      const roundedPercent = Math.max(-33.33, Number(netPercent.toFixed(1)));
+
+      document.getElementById("statsGrid").innerHTML = `
+        <div class="stat"><strong>${toPersianDigits(correct)}</strong>درست</div>
+        <div class="stat"><strong>${toPersianDigits(wrong)}</strong>غلط</div>
+        <div class="stat"><strong>${toPersianDigits(blank)}</strong>نزده</div>
+        <div class="stat"><strong>${toPersianDigits(roundedPercent)}%</strong>درصد منفی‌دار</div>
+      `;
+
+      const wrongIds = QUESTIONS.filter(q => state.answers[q.id] && state.answers[q.id] !== q.ans).map(q => q.id);
+      document.getElementById("reportBox").value =
+`گزارش آزمون آنلاین شیمی دهم - فصل ۱ (۱۰ سؤال)
+درست: ${correct} | غلط: ${wrong} | نزده: ${blank}
+درصد منفی‌دار: ${roundedPercent}%
+سؤالات غلط: ${wrongIds.length ? wrongIds.join(", ") : "ندارد"}`;
+
+      resultCard.style.display = "block";
+      renderQuestions();
+      if (scrollToResult) resultCard.scrollIntoView({ behavior: "smooth" });
+    }
+
+    document.getElementById("submitBtn").onclick = () => evaluateQuiz(true);
+    document.getElementById("copyReportBtn").onclick = async () => {
+      const box = document.getElementById("reportBox");
+      box.select();
+      try { await navigator.clipboard.writeText(box.value); } catch (e) {}
+    };
+    document.getElementById("clearAnswersBtn").onclick = () => {
+      state.answers = {};
+      state.flagged = {};
+      state.submitted = false;
+      resultCard.style.display = "none";
+      renderQuestions();
+    };
+
+    updateTimerDisplay();
+    renderQuestions();
+  </script>
+</body>
+</html>
